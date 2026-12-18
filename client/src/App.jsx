@@ -1,8 +1,22 @@
+import { Route, Routes } from "react-router-dom";
+import Layout from "./components/Layout";
+import Placeholder from "./components/Placeholder";
+
 export default function App() {
   return (
-    <div className="min-h-screen bg-[#101827] p-8 text-[#F9FAFB]">
-      <h1 className="text-3xl font-bold text-[#E50914]">Movie Watchlist</h1>
-      <p className="mt-2">Tailwind is working 🎬</p>
-    </div>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Placeholder title="Dashboard" />} />
+        <Route path="movies" element={<Placeholder title="All movies" />} />
+        <Route path="movies/new" element={<Placeholder title="Add movie" />} />
+        <Route path="movies/:id" element={<Placeholder title="Movie details" />} />
+        <Route path="movies/:id/edit" element={<Placeholder title="Edit movie" />} />
+        <Route path="watchlist" element={<Placeholder title="Watchlist" />} />
+        <Route path="watched" element={<Placeholder title="Watched" />} />
+        <Route path="favorites" element={<Placeholder title="Favorites" />} />
+        <Route path="statistics" element={<Placeholder title="Statistics" />} />
+        <Route path="*" element={<Placeholder title="Page not found" />} />
+      </Route>
+    </Routes>
   );
 }
