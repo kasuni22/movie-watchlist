@@ -12,18 +12,9 @@ import { deleteMovie, getErrorMessage, getMovie, updateMovie } from "../api/movi
 import { ErrorState, LoadingState } from "../components/PageStates";
 import RatingPicker from "../components/RatingPicker";
 import StatusBadge from "../components/StatusBadge";
+import { formatDuration } from "../utils/formatters";
 
 const statuses = ["PLANNED", "WATCHING", "WATCHED"];
-
-function formatDuration(minutes) {
-  if (!minutes) return "Not provided";
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
-
-  if (!hours) return `${remainingMinutes}m`;
-  if (!remainingMinutes) return `${hours}h`;
-  return `${hours}h ${remainingMinutes}m`;
-}
 
 function formatDate(value) {
   if (!value) return "Not provided";

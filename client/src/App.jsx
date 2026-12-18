@@ -2,15 +2,17 @@ import { Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import Placeholder from "./components/Placeholder";
 import AddMoviePage from "./pages/AddMoviePage";
+import DashboardPage from "./pages/DashboardPage";
 import EditMoviePage from "./pages/EditMoviePage";
 import MovieDetailsPage from "./pages/MovieDetailsPage";
 import MovieListPage from "./pages/MovieListPage";
+import StatisticsPage from "./pages/StatisticsPage";
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Placeholder title="Dashboard" />} />
+        <Route index element={<DashboardPage />} />
         <Route
           path="movies"
           element={
@@ -57,7 +59,7 @@ export default function App() {
             />
           }
         />
-        <Route path="statistics" element={<Placeholder title="Statistics" />} />
+        <Route path="statistics" element={<StatisticsPage />} />
         <Route path="*" element={<Placeholder title="Page not found" />} />
       </Route>
     </Routes>
