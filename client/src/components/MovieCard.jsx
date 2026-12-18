@@ -22,7 +22,7 @@ export default function MovieCard({ movie, onToggleFavorite, onDelete }) {
               onError={() => setPosterFailed(true)}
             />
           ) : (
-            <div className="flex h-full items-center justify-center text-gray-500">
+            <div className="flex h-full items-center justify-center border border-white/5 bg-white/5 text-gray-500">
               <Film size={48} aria-hidden="true" />
             </div>
           )}

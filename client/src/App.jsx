@@ -1,6 +1,8 @@
 import { Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import Placeholder from "./components/Placeholder";
+import AddMoviePage from "./pages/AddMoviePage";
+import EditMoviePage from "./pages/EditMoviePage";
 import MovieListPage from "./pages/MovieListPage";
 
 export default function App() {
@@ -17,9 +19,9 @@ export default function App() {
             />
           }
         />
-        <Route path="movies/new" element={<Placeholder title="Add movie" />} />
+        <Route path="movies/new" element={<AddMoviePage />} />
         <Route path="movies/:id" element={<Placeholder title="Movie details" />} />
-        <Route path="movies/:id/edit" element={<Placeholder title="Edit movie" />} />
+        <Route path="movies/:id/edit" element={<EditMoviePage />} />
         <Route
           path="watchlist"
           element={
