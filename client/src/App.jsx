@@ -17,6 +17,7 @@ export default function App() {
             <MovieListPage
               title="All movies"
               emptyMessage="There are no movies in your watchlist yet."
+              statusOptions={["PLANNED", "WATCHING", "WATCHED"]}
             />
           }
         />
@@ -30,6 +31,7 @@ export default function App() {
               title="Watchlist"
               emptyMessage="No movies are currently on your watchlist."
               filterFn={(movie) => movie.status !== "WATCHED"}
+              statusOptions={["PLANNED", "WATCHING"]}
             />
           }
         />
@@ -40,6 +42,7 @@ export default function App() {
               title="Watched"
               emptyMessage="You have not watched any movies yet."
               filterFn={(movie) => movie.status === "WATCHED"}
+              statusOptions={[]}
             />
           }
         />
@@ -50,6 +53,7 @@ export default function App() {
               title="Favorites"
               emptyMessage="You have not added any favorite movies yet."
               filterFn={(movie) => movie.isFavorite}
+              statusOptions={["PLANNED", "WATCHING", "WATCHED"]}
             />
           }
         />
