@@ -1,19 +1,55 @@
 import { Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import Placeholder from "./components/Placeholder";
+import MovieListPage from "./pages/MovieListPage";
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Placeholder title="Dashboard" />} />
-        <Route path="movies" element={<Placeholder title="All movies" />} />
+        <Route
+          path="movies"
+          element={
+            <MovieListPage
+              title="All movies"
+              emptyMessage="There are no movies in your watchlist yet."
+            />
+          }
+        />
         <Route path="movies/new" element={<Placeholder title="Add movie" />} />
         <Route path="movies/:id" element={<Placeholder title="Movie details" />} />
         <Route path="movies/:id/edit" element={<Placeholder title="Edit movie" />} />
-        <Route path="watchlist" element={<Placeholder title="Watchlist" />} />
-        <Route path="watched" element={<Placeholder title="Watched" />} />
-        <Route path="favorites" element={<Placeholder title="Favorites" />} />
+        <Route
+          path="watchlist"
+          element={
+            <MovieListPage
+              title="Watchlist"
+              emptyMessage="No movies are currently on your watchlist."
+              filterFn={(movie) => movie.status !== "WATCHED"}
+            />
+          }
+        />
+        <Route
+          path="watched"
+          element={
+            <MovieListPage
+              title="Watched"
+              emptyMessage="You have not watched any movies yet."
+              filterFn={(movie) => movie.status === "WATCHED"}
+            />
+          }
+        />
+        <Route
+          path="favorites"
+          element={
+            <MovieListPage
+              title="Favorites"
+              emptyMessage="You have not added any favorite movies yet."
+              filterFn={(movie) => movie.isFavorite}
+            />
+          }
+        />
         <Route path="statistics" element={<Placeholder title="Statistics" />} />
         <Route path="*" element={<Placeholder title="Page not found" />} />
       </Route>
