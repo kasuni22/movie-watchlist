@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import movieRoutes from "./routes/movies.js";
+import statisticsRoutes from "./routes/statistics.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -13,6 +14,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/movies", movieRoutes);
+app.use("/api/statistics", statisticsRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ errors: ["Route not found"] });
