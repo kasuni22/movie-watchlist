@@ -8,12 +8,18 @@ export default function Toast({ toast, onDismiss }) {
     <div
       role="status"
       aria-live="polite"
-      className={`pointer-events-auto flex min-h-10 items-start gap-3 rounded-lg border px-4 py-3 shadow-xl ${
+      className={`animate-toast-in pointer-events-auto relative flex min-h-10 items-start gap-3 overflow-hidden rounded-2xl border px-4 py-3 shadow-2xl shadow-black/40 backdrop-blur-xl ${
         isError
-          ? "border-primary/60 bg-surface text-foreground"
-          : "border-green-500/50 bg-surface text-foreground"
+          ? "border-primary/40 bg-surface/95 text-foreground"
+          : "border-green-500/40 bg-surface/95 text-foreground"
       }`}
     >
+      <span
+        aria-hidden="true"
+        className={`absolute inset-y-0 left-0 w-1 ${
+          isError ? "bg-primary" : "bg-green-400"
+        }`}
+      />
       <Icon
         size={20}
         className={isError ? "mt-0.5 text-primary" : "mt-0.5 text-green-400"}
@@ -24,7 +30,7 @@ export default function Toast({ toast, onDismiss }) {
         type="button"
         onClick={() => onDismiss(toast.id)}
         aria-label="Dismiss notification"
-        className="rounded p-1 text-gray-300 hover:bg-background hover:text-foreground"
+        className="grid min-h-10 min-w-10 place-items-center rounded-xl text-gray-300 hover:bg-white/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <X size={18} aria-hidden="true" />
       </button>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Clock, Eye, Film, Star } from "lucide-react";
+import { Clock, Eye, Film, Plus, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
   deleteMovie,
@@ -101,7 +101,26 @@ export default function DashboardPage() {
   if (movies.length === 0) {
     return (
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
+        <section className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-primary/25 via-surface to-background p-6 shadow-2xl shadow-black/20 md:p-8">
+          <div className="absolute -right-12 -top-16 size-64 rounded-full bg-primary/15 blur-3xl" />
+          <div className="relative">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-red-200">
+              Personal cinema log
+            </p>
+            <h1 className="mt-3 text-3xl font-bold text-foreground md:text-4xl">
+              Your movie collection
+            </h1>
+            <p className="mt-3 max-w-xl text-gray-300">
+              Add your first movie and start building a collection worth revisiting.
+            </p>
+            <Link
+              to="/movies/new"
+              className="mt-6 inline-flex min-h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-red-500 px-5 py-2.5 font-semibold text-white shadow-lg shadow-primary/25 transition hover:-translate-y-0.5 hover:shadow-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <Plus size={18} aria-hidden="true" /> Add movie
+            </Link>
+          </div>
+        </section>
         <div className="mt-6">
           <EmptyState
             title="No movies yet"
@@ -123,7 +142,26 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
+      <section className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-primary/25 via-surface to-background p-6 shadow-2xl shadow-black/20 md:p-8">
+        <div className="absolute -right-12 -top-16 size-64 rounded-full bg-primary/15 blur-3xl" />
+        <div className="relative">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-red-200">
+            Personal cinema log
+          </p>
+          <h1 className="mt-3 text-3xl font-bold text-foreground md:text-4xl">
+            Your movie collection
+          </h1>
+          <p className="mt-3 max-w-xl text-gray-300">
+            Keep every watch, rating, and favorite in one cinematic dashboard.
+          </p>
+          <Link
+            to="/movies/new"
+            className="mt-6 inline-flex min-h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-red-500 px-5 py-2.5 font-semibold text-white shadow-lg shadow-primary/25 transition hover:-translate-y-0.5 hover:shadow-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <Plus size={18} aria-hidden="true" /> Add movie
+          </Link>
+        </div>
+      </section>
 
       <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
@@ -156,10 +194,13 @@ export default function DashboardPage() {
 
       <section className="mt-8">
         <div className="flex items-center justify-between gap-4">
-          <h2 className="text-xl font-semibold text-foreground">Recently added</h2>
+          <div className="flex items-center gap-3">
+            <span className="h-6 w-1 rounded-full bg-primary" />
+            <h2 className="text-xl font-semibold text-foreground">Recently added</h2>
+          </div>
           <Link
             to="/movies"
-            className="text-sm font-semibold text-primary hover:opacity-90"
+            className="min-h-10 rounded-lg px-2 py-2 text-sm font-semibold text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             View all
           </Link>

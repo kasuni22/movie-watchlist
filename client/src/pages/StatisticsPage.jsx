@@ -19,13 +19,25 @@ import StatCard from "../components/StatCard";
 import usePageTitle from "../hooks/usePageTitle";
 import { formatMonth, formatWatchTime } from "../utils/formatters";
 
-const palette = ["#E50914", "#FACC15", "#3B82F6", "#22C55E", "#A855F7", "#F97316"];
-const axisTick = { fill: "#D1D5DB", fontSize: 12 };
+const palette = [
+  "#E50914",
+  "#FACC15",
+  "#38BDF8",
+  "#34D399",
+  "#A78BFA",
+  "#FB923C",
+  "#F472B6",
+  "#2DD4BF",
+  "#94A3B8",
+  "#84CC16",
+];
+const axisTick = { fill: "var(--color-foreground)", opacity: 0.72, fontSize: 12 };
 const tooltipStyle = {
-  backgroundColor: "#111827",
-  border: "1px solid #374151",
-  borderRadius: "0.5rem",
-  color: "#F9FAFB",
+  backgroundColor: "var(--color-background)",
+  border: "1px solid rgb(249 250 251 / 0.12)",
+  borderRadius: "0.75rem",
+  color: "var(--color-foreground)",
+  boxShadow: "0 20px 50px rgb(0 0 0 / 0.35)",
 };
 
 function ChartTooltip({ active, payload, label }) {
@@ -40,6 +52,25 @@ function ChartTooltip({ active, payload, label }) {
         </p>
       ))}
     </div>
+  );
+}
+
+function ChartLegend({ payload }) {
+  if (!payload?.length) return null;
+
+  return (
+    <ul className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-foreground">
+      {payload.map((item) => (
+        <li key={item.value} className="flex items-center gap-2">
+          <span
+            className="h-2.5 w-2.5 rounded-sm"
+            style={{ backgroundColor: item.color }}
+            aria-hidden="true"
+          />
+          {item.value}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -81,7 +112,15 @@ export default function StatisticsPage() {
   if (statistics.totalMovies === 0) {
     return (
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Statistics</h1>
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">
+            Your viewing data
+          </p>
+          <h1 className="mt-2 text-3xl font-bold text-foreground">Statistics</h1>
+          <p className="mt-2 text-gray-400">
+            A cinematic overview of your collection and viewing habits.
+          </p>
+        </div>
         <div className="mt-6">
           <EmptyState
             title="No statistics yet"
@@ -129,8 +168,11 @@ export default function StatisticsPage() {
         />
       </section>
 
-      <section className="mt-8 rounded-xl bg-surface p-5 md:p-6">
-        <h2 className="text-xl font-semibold text-foreground">Genre distribution</h2>
+      <section className="mt-8 rounded-2xl border border-white/10 bg-surface/95 p-5 shadow-xl shadow-black/10 md:p-6">
+        <div className="flex items-center gap-3">
+          <span className="h-6 w-1 rounded-full bg-primary" />
+          <h2 className="text-xl font-semibold text-foreground">Genre distribution</h2>
+        </div>
         {genreData.length > 0 ? (
           <>
             <div
@@ -146,9 +188,9 @@ export default function StatisticsPage() {
                     nameKey="genre"
                     cx="50%"
                     cy="50%"
-                    innerRadius="55%"
+                    innerRadius="52%"
                     outerRadius="82%"
-                    paddingAngle={2}
+                    paddingAngle={3}
                   >
                     {genreData.map((item, index) => (
                       <Cell
@@ -158,13 +200,11 @@ export default function StatisticsPage() {
                     ))}
                   </Pie>
                   <Tooltip content={<ChartTooltip />} />
-                  <Legend
-                    wrapperStyle={{ color: "#D1D5DB", paddingTop: "1rem" }}
-                  />
+                  <Legend content={<ChartLegend />} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
-            <ul className="mt-4 grid gap-2 text-sm text-gray-300 sm:grid-cols-2">
+            <ul className="mt-4 grid gap-2 text-sm text-foreground sm:grid-cols-2">
               {genreData.map((item, index) => (
                 <li key={item.genre} className="flex items-center gap-2">
                   <span
@@ -181,8 +221,11 @@ export default function StatisticsPage() {
         )}
       </section>
 
-      <section className="mt-8 rounded-xl bg-surface p-5 md:p-6">
-        <h2 className="text-xl font-semibold text-foreground">Viewing activity</h2>
+      <section className="mt-8 rounded-2xl border border-white/10 bg-surface/95 p-5 shadow-xl shadow-black/10 md:p-6">
+        <div className="flex items-center gap-3">
+          <span className="h-6 w-1 rounded-full bg-rating" />
+          <h2 className="text-xl font-semibold text-foreground">Viewing activity</h2>
+        </div>
         {activityData.length > 0 ? (
           <div
             role="img"
@@ -191,15 +234,19 @@ export default function StatisticsPage() {
           >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={activityData}>
-                <CartesianGrid stroke="#374151" strokeDasharray="3 3" />
+                <CartesianGrid
+                  stroke="rgb(249 250 251 / 0.08)"
+                  strokeDasharray="4 5"
+                  vertical={false}
+                />
                 <XAxis dataKey="label" tick={axisTick} />
                 <YAxis allowDecimals={false} tick={axisTick} />
                 <Tooltip content={<ChartTooltip />} />
                 <Bar
                   dataKey="count"
                   name="Watched movies"
-                  fill="#E50914"
-                  radius={[4, 4, 0, 0]}
+                  fill="var(--color-primary)"
+                  radius={[8, 8, 2, 2]}
                 />
               </BarChart>
             </ResponsiveContainer>
@@ -211,7 +258,7 @@ export default function StatisticsPage() {
         )}
       </section>
 
-      <p className="mt-6 rounded-xl bg-surface p-4 text-foreground">
+      <p className="mt-6 rounded-2xl border border-white/10 bg-surface/95 p-5 text-foreground shadow-xl shadow-black/10">
         {mostCommonGenre
           ? `Most common genre: ${mostCommonGenre.genre} (${mostCommonGenre.count} movies)`
           : "No genre insight available yet."}

@@ -6,7 +6,7 @@ const statuses = ["PLANNED", "WATCHING", "WATCHED"];
 const currentYear = new Date().getFullYear();
 
 const inputClass =
-  "w-full rounded-lg border border-gray-600 bg-background px-3 py-2 text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary";
+  "w-full min-h-11 rounded-xl border border-white/10 bg-background/80 px-4 py-2.5 text-foreground outline-none transition placeholder:text-gray-500 focus:border-primary focus-visible:ring-2 focus-visible:ring-primary aria-[invalid=true]:border-primary";
 
 function Field({ id, label, required, error, children }) {
   return (
@@ -31,7 +31,7 @@ function PosterPreview({ posterUrl }) {
 
   return (
     <div className="mt-3 flex items-center gap-4">
-      <div className="aspect-2/3 w-24 overflow-hidden rounded-lg border border-gray-600 bg-background">
+      <div className="aspect-2/3 w-24 overflow-hidden rounded-xl border border-white/10 bg-background">
         {showPoster ? (
           <img
             src={posterUrl}
@@ -169,7 +169,7 @@ export default function MovieForm({
     errors[field] ? `${field}-error` : undefined;
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 rounded-xl bg-surface p-4 md:p-6">
+    <form onSubmit={handleSubmit} className="mt-6 rounded-2xl border border-white/10 bg-surface/95 p-4 shadow-xl shadow-black/10 md:p-6">
       <div className="grid gap-5 md:grid-cols-2">
         <Field id="title" label="Title" required error={errors.title}>
           <input
@@ -303,7 +303,7 @@ export default function MovieForm({
           </Field>
         </div>
 
-        <label htmlFor="isFavorite" className="flex items-center gap-3 text-foreground">
+        <label htmlFor="isFavorite" className="flex min-h-10 items-center gap-3 text-foreground">
           <input
             id="isFavorite"
             type="checkbox"
@@ -319,14 +319,14 @@ export default function MovieForm({
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="rounded-lg border border-gray-600 px-4 py-2 font-semibold text-foreground hover:bg-background"
+          className="min-h-10 rounded-xl border border-white/10 px-4 py-2 font-semibold text-foreground transition hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={saving}
-          className="rounded-lg bg-primary px-4 py-2 font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-10 rounded-xl bg-gradient-to-r from-primary to-red-500 px-4 py-2 font-semibold text-white shadow-lg shadow-primary/20 transition hover:-translate-y-0.5 hover:shadow-primary/35 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {saving ? "Saving..." : submitLabel}
         </button>
