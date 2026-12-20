@@ -17,13 +17,15 @@ A personal full-stack web application for organizing movies, recording ratings a
 
 ## Screenshots
 
-| Dashboard | All movies |
-|-----------|------------|
-| ![Dashboard](docs/screenshots/dashboard.png) | ![All movies](docs/screenshots/movies.png) |
+### Dashboard
 
-| Statistics |
-|------------|
-| ![Statistics](docs/screenshots/statistics.png) |
+<img src="docs/screenshots/dashboard.png" alt="Dashboard" width="100%">
+
+### All movies and Statistics
+
+| All movies | Statistics |
+|------------|------------|
+| <img src="docs/screenshots/movies.png" alt="All movies" width="100%"> | <img src="docs/screenshots/statistics.png" alt="Statistics" width="100%"> |
 
 ## Tech stack
 
