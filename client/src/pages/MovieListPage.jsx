@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { X } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { deleteMovie, getErrorMessage, getMovies, updateMovie } from "../api/movies";
 import MovieCard from "../components/MovieCard";
 import MovieFilters from "../components/MovieFilters";
 import { EmptyState, ErrorState, LoadingState } from "../components/PageStates";
+import { useToast } from "../components/ToastContext";
+import usePageTitle from "../hooks/usePageTitle";
 
 export default function MovieListPage({
   title,
@@ -12,6 +13,8 @@ export default function MovieListPage({
   filterFn = () => true,
   statusOptions = ["PLANNED", "WATCHING", "WATCHED"],
 }) {
+  usePageTitle(title);
+  const { showToast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchInput, setSearchInput] = useState(
     () => searchParams.get("search") ?? "",
@@ -22,7 +25,6 @@ export default function MovieListPage({
   const [loading, setLoading] = useState(true);
   const [requesting, setRequesting] = useState(false);
   const [error, setError] = useState(null);
-  const [actionError, setActionError] = useState(null);
   const [retryToken, setRetryToken] = useState(0);
   const requestId = useRef(0);
 
@@ -104,7 +106,7 @@ export default function MovieListPage({
         if (active) setAllMovies(data);
       })
       .catch((err) => {
-        if (active) setActionError(getErrorMessage(err));
+        if (active) showToast(getErrorMessage(err), "error");
       })
       .finally(() => {
         if (active) setOptionsLoaded(true);
@@ -113,7 +115,7 @@ export default function MovieListPage({
     return () => {
       active = false;
     };
-  }, []);
+  }, [showToast]);
 
   const genreOptions = useMemo(
     () =>
@@ -146,7 +148,7 @@ export default function MovieListPage({
       const data = await getMovies();
       setAllMovies(data);
     } catch (err) {
-      setActionError(getErrorMessage(err));
+      showToast(getErrorMessage(err), "error");
     }
   };
 
@@ -177,8 +179,6 @@ export default function MovieListPage({
   };
 
   const handleToggleFavorite = async (movie) => {
-    setActionError(null);
-
     try {
       const updatedMovie = await updateMovie(movie.id, {
         isFavorite: !movie.isFavorite,
@@ -188,15 +188,19 @@ export default function MovieListPage({
           item.id === movie.id ? { ...item, ...updatedMovie } : item,
         ),
       );
+      showToast(
+        updatedMovie.isFavorite
+          ? `${movie.title} added to favorites`
+          : `${movie.title} removed from favorites`,
+      );
     } catch (err) {
-      setActionError(getErrorMessage(err));
+      showToast(getErrorMessage(err), "error");
     }
   };
 
   const handleDelete = async (movie) => {
-    if (!window.confirm(`Delete "${movie.title}"?`)) return;
+    if (!window.confirm(`Delete ${movie.title}?`)) return;
 
-    setActionError(null);
     try {
       await deleteMovie(movie.id);
       setMovies((current) => current.filter((item) => item.id !== movie.id));
@@ -204,31 +208,15 @@ export default function MovieListPage({
         current.filter((item) => item.id !== movie.id),
       );
       refreshOptions();
+      showToast(`${movie.title} deleted`);
     } catch (err) {
-      setActionError(getErrorMessage(err));
+      showToast(getErrorMessage(err), "error");
     }
   };
 
   return (
     <div>
       <h1 className="text-2xl font-bold text-foreground">{title}</h1>
-
-      {actionError && (
-        <div
-          role="alert"
-          className="mt-4 flex items-center justify-between gap-4 rounded-lg bg-primary/20 px-4 py-3 text-foreground"
-        >
-          <span>{actionError}</span>
-          <button
-            type="button"
-            onClick={() => setActionError(null)}
-            aria-label="Dismiss error"
-            className="rounded p-1 hover:bg-primary/20"
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
-        </div>
-      )}
 
       <MovieFilters
         filters={{ ...filters, search: searchInput }}

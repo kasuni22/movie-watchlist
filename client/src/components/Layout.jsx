@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useMatch } from "react-router-dom";
 import { Activity, Clock, Eye, Film, Heart, LayoutDashboard, List, Plus } from "lucide-react";
 
 const links = [
@@ -15,17 +15,50 @@ const linkClass = ({ isActive }) =>
     isActive ? "bg-primary text-white" : "text-gray-300 hover:bg-surface"
   }`;
 
-function NavLinks() {
-  return links.map(({ to, label, icon: Icon, end }) => (
-    <NavLink key={to} to={to} end={end} className={linkClass}>
+function NavLinkItem({ to, label, icon: Icon, end }) {
+  const match = useMatch({ path: to, end });
+
+  return (
+    <NavLink
+      to={to}
+      end={end}
+      aria-current={match ? "page" : undefined}
+      className={linkClass}
+    >
       <Icon size={18} /> {label}
     </NavLink>
-  ));
+  );
+}
+
+function NavLinks() {
+  return links.map((link) => <NavLinkItem key={link.to} {...link} />);
 }
 
 export default function Layout() {
   return (
     <div className="min-h-screen md:flex">
+      <style>{`
+        button, a, input:not([type="checkbox"]), select, textarea {
+          min-height: 40px;
+        }
+        label[for="isFavorite"] {
+          min-height: 40px;
+        }
+        button:focus-visible,
+        a:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible {
+          outline: 2px solid #E50914;
+          outline-offset: 2px;
+        }
+      `}</style>
+      <a
+        href="#main-content"
+        className="fixed left-4 top-4 z-50 -translate-y-24 rounded-lg bg-primary px-4 py-2 text-white focus:translate-y-0"
+      >
+        Skip to content
+      </a>
       <aside className="hidden w-60 shrink-0 flex-col gap-6 border-r border-surface p-4 md:flex">
         <Link to="/" className="flex items-center gap-2 px-3 text-lg font-bold">
           <Film className="text-primary" /> MOVIE WATCHLIST
@@ -52,7 +85,7 @@ export default function Layout() {
           <NavLinks />
         </nav>
 
-        <main className="flex-1 p-4 md:p-8">
+        <main id="main-content" tabIndex="-1" className="min-w-0 flex-1 p-4 md:p-8">
           <Outlet />
         </main>
       </div>

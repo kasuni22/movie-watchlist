@@ -145,7 +145,6 @@ export default function MovieForm({
   onSubmit,
   submitLabel,
   saving,
-  serverError,
 }) {
   const navigate = useNavigate();
   const [values, setValues] = useState(() => getInitialValues(initialValues));
@@ -171,12 +170,6 @@ export default function MovieForm({
 
   return (
     <form onSubmit={handleSubmit} className="mt-6 rounded-xl bg-surface p-4 md:p-6">
-      {serverError && (
-        <div role="alert" className="mb-6 rounded-lg bg-primary/20 px-4 py-3 text-foreground">
-          {serverError}
-        </div>
-      )}
-
       <div className="grid gap-5 md:grid-cols-2">
         <Field id="title" label="Title" required error={errors.title}>
           <input

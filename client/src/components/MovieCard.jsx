@@ -13,7 +13,7 @@ export default function MovieCard({ movie, onToggleFavorite, onDelete }) {
         to={`/movies/${movie.id}`}
         className="block h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
-        <div className="aspect-2/3 overflow-hidden bg-background">
+        <div className="aspect-[2/3] w-full overflow-hidden bg-background">
           {hasPoster ? (
             <img
               src={movie.posterUrl}
@@ -50,7 +50,7 @@ export default function MovieCard({ movie, onToggleFavorite, onDelete }) {
           type="button"
           onClick={() => onToggleFavorite(movie)}
           aria-label={movie.isFavorite ? "Remove from favorites" : "Add to favorites"}
-          className="rounded-full bg-background/90 p-2 text-gray-300 shadow transition hover:bg-background focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="min-h-10 min-w-10 rounded-full bg-background/90 p-2 text-gray-300 shadow transition hover:bg-background focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Heart
             size={18}
@@ -63,7 +63,7 @@ export default function MovieCard({ movie, onToggleFavorite, onDelete }) {
           type="button"
           onClick={() => onDelete(movie)}
           aria-label={`Delete ${movie.title}`}
-          className="rounded-full bg-background/90 p-2 text-gray-300 shadow transition hover:bg-background hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="min-h-10 min-w-10 rounded-full bg-background/90 p-2 text-gray-300 shadow transition hover:bg-background hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Trash2 size={18} aria-hidden="true" />
         </button>

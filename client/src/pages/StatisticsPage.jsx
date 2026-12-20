@@ -16,6 +16,7 @@ import {
 import { getErrorMessage, getStatistics } from "../api/movies";
 import { EmptyState, ErrorState, LoadingState } from "../components/PageStates";
 import StatCard from "../components/StatCard";
+import usePageTitle from "../hooks/usePageTitle";
 import { formatMonth, formatWatchTime } from "../utils/formatters";
 
 const palette = ["#E50914", "#FACC15", "#3B82F6", "#22C55E", "#A855F7", "#F97316"];
@@ -43,6 +44,7 @@ function ChartTooltip({ active, payload, label }) {
 }
 
 export default function StatisticsPage() {
+  usePageTitle("Statistics");
   const [statistics, setStatistics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -134,7 +136,7 @@ export default function StatisticsPage() {
             <div
               role="img"
               aria-label="Pie chart of movie genres"
-              className="mt-4 h-80"
+              className="mt-4 h-80 min-w-0"
             >
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -185,7 +187,7 @@ export default function StatisticsPage() {
           <div
             role="img"
             aria-label="Bar chart of watched movies per month"
-            className="mt-4 h-80"
+            className="mt-4 h-80 min-w-0"
           >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={activityData}>

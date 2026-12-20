@@ -2,21 +2,24 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createMovie, getErrorMessage } from "../api/movies";
 import MovieForm from "../components/MovieForm";
+import { useToast } from "../components/ToastContext";
+import usePageTitle from "../hooks/usePageTitle";
 
 export default function AddMoviePage() {
+  usePageTitle("Add movie");
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const [saving, setSaving] = useState(false);
-  const [serverError, setServerError] = useState(null);
 
   const handleSubmit = async (data) => {
     setSaving(true);
-    setServerError(null);
 
     try {
-      await createMovie(data);
+      const movie = await createMovie(data);
+      showToast(`${movie.title} added`);
       navigate("/movies");
     } catch (err) {
-      setServerError(getErrorMessage(err));
+      showToast(getErrorMessage(err), "error");
       setSaving(false);
     }
   };
@@ -28,7 +31,6 @@ export default function AddMoviePage() {
         onSubmit={handleSubmit}
         submitLabel="Add movie"
         saving={saving}
-        serverError={serverError}
       />
     </div>
   );

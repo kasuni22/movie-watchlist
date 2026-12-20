@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Clock, Eye, Film, Star, X } from "lucide-react";
+import { Clock, Eye, Film, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
   deleteMovie,
@@ -11,13 +11,16 @@ import {
 import MovieCard from "../components/MovieCard";
 import { EmptyState, ErrorState, LoadingState } from "../components/PageStates";
 import StatCard from "../components/StatCard";
+import { useToast } from "../components/ToastContext";
+import usePageTitle from "../hooks/usePageTitle";
 
 export default function DashboardPage() {
+  usePageTitle("Dashboard");
+  const { showToast } = useToast();
   const [statistics, setStatistics] = useState(null);
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [actionError, setActionError] = useState(null);
   const [retryToken, setRetryToken] = useState(0);
 
   useEffect(() => {
@@ -49,8 +52,6 @@ export default function DashboardPage() {
   };
 
   const handleToggleFavorite = async (movie) => {
-    setActionError(null);
-
     try {
       const updatedMovie = await updateMovie(movie.id, {
         isFavorite: !movie.isFavorite,
@@ -60,8 +61,13 @@ export default function DashboardPage() {
           item.id === movie.id ? { ...item, ...updatedMovie } : item,
         ),
       );
+      showToast(
+        updatedMovie.isFavorite
+          ? `${movie.title} added to favorites`
+          : `${movie.title} removed from favorites`,
+      );
     } catch (err) {
-      setActionError(getErrorMessage(err));
+      showToast(getErrorMessage(err), "error");
     }
   };
 
@@ -69,20 +75,20 @@ export default function DashboardPage() {
     try {
       setStatistics(await getStatistics());
     } catch (err) {
-      setActionError(getErrorMessage(err));
+      showToast(getErrorMessage(err), "error");
     }
   };
 
   const handleDelete = async (movie) => {
-    if (!window.confirm(`Delete "${movie.title}"?`)) return;
+    if (!window.confirm(`Delete ${movie.title}?`)) return;
 
-    setActionError(null);
     try {
       await deleteMovie(movie.id);
       setMovies((current) => current.filter((item) => item.id !== movie.id));
       refreshStatistics();
+      showToast(`${movie.title} deleted`);
     } catch (err) {
-      setActionError(getErrorMessage(err));
+      showToast(getErrorMessage(err), "error");
     }
   };
 
@@ -118,23 +124,6 @@ export default function DashboardPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
-
-      {actionError && (
-        <div
-          role="alert"
-          className="mt-4 flex items-center justify-between gap-4 rounded-lg bg-primary/20 px-4 py-3 text-foreground"
-        >
-          <span>{actionError}</span>
-          <button
-            type="button"
-            onClick={() => setActionError(null)}
-            aria-label="Dismiss error"
-            className="rounded p-1 hover:bg-primary/20"
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
-        </div>
-      )}
 
       <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard

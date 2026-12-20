@@ -3,16 +3,19 @@ import { useNavigate, useParams } from "react-router-dom";
 import { getErrorMessage, getMovie, updateMovie } from "../api/movies";
 import MovieForm from "../components/MovieForm";
 import { ErrorState, LoadingState } from "../components/PageStates";
+import { useToast } from "../components/ToastContext";
+import usePageTitle from "../hooks/usePageTitle";
 
 export default function EditMoviePage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const [movie, setMovie] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const [retryToken, setRetryToken] = useState(0);
   const [saving, setSaving] = useState(false);
-  const [serverError, setServerError] = useState(null);
+  usePageTitle(movie ? `Edit ${movie.title}` : "Edit movie");
 
   useEffect(() => {
     let active = true;
@@ -41,13 +44,13 @@ export default function EditMoviePage() {
 
   const handleSubmit = async (data) => {
     setSaving(true);
-    setServerError(null);
 
     try {
-      await updateMovie(id, data);
+      const movie = await updateMovie(id, data);
+      showToast(`${movie.title} updated`);
       navigate("/movies");
     } catch (err) {
-      setServerError(getErrorMessage(err));
+      showToast(getErrorMessage(err), "error");
       setSaving(false);
     }
   };
@@ -67,7 +70,6 @@ export default function EditMoviePage() {
           onSubmit={handleSubmit}
           submitLabel="Save changes"
           saving={saving}
-          serverError={serverError}
         />
       )}
     </div>

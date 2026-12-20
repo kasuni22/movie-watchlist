@@ -5,13 +5,14 @@ import {
   Heart,
   Pencil,
   Trash2,
-  X,
 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { deleteMovie, getErrorMessage, getMovie, updateMovie } from "../api/movies";
 import { ErrorState, LoadingState } from "../components/PageStates";
 import RatingPicker from "../components/RatingPicker";
 import StatusBadge from "../components/StatusBadge";
+import { useToast } from "../components/ToastContext";
+import usePageTitle from "../hooks/usePageTitle";
 import { formatDuration } from "../utils/formatters";
 
 const statuses = ["PLANNED", "WATCHING", "WATCHED"];
@@ -60,6 +61,7 @@ function DetailRow({ label, value }) {
 }
 
 export default function MovieDetailsPage() {
+  const { showToast } = useToast();
   const { id } = useParams();
   const navigate = useNavigate();
   const [movie, setMovie] = useState(null);
@@ -67,9 +69,8 @@ export default function MovieDetailsPage() {
   const [loadError, setLoadError] = useState(null);
   const [retryToken, setRetryToken] = useState(0);
   const [requestRunning, setRequestRunning] = useState(false);
-  const [actionError, setActionError] = useState(null);
   const [reviewDraft, setReviewDraft] = useState("");
-  const [reviewSaved, setReviewSaved] = useState(false);
+  usePageTitle(movie?.title ?? "Movie details");
 
   useEffect(() => {
     let active = true;
@@ -102,7 +103,6 @@ export default function MovieDetailsPage() {
 
   const runUpdate = async (data, options = {}) => {
     setRequestRunning(true);
-    setActionError(null);
 
     try {
       const updatedMovie = await updateMovie(id, data);
@@ -110,10 +110,10 @@ export default function MovieDetailsPage() {
 
       if (options.syncReview) {
         setReviewDraft(updatedMovie.review ?? "");
-        setReviewSaved(true);
       }
+      showToast(options.successMessage ?? `${updatedMovie.title} updated`);
     } catch (err) {
-      setActionError(getErrorMessage(err));
+      showToast(getErrorMessage(err), "error");
       if (options.syncReview) {
         setReviewDraft(movie?.review ?? "");
       }
@@ -123,29 +123,28 @@ export default function MovieDetailsPage() {
   };
 
   const handleDelete = async () => {
-    if (!window.confirm(`Delete "${movie.title}"?`)) return;
+    if (!window.confirm(`Delete ${movie.title}?`)) return;
 
     setRequestRunning(true);
-    setActionError(null);
 
     try {
       await deleteMovie(id);
+      showToast(`${movie.title} deleted`);
       navigate("/movies");
     } catch (err) {
-      setActionError(getErrorMessage(err));
+      showToast(getErrorMessage(err), "error");
       setRequestRunning(false);
     }
   };
 
   const handleReviewChange = (event) => {
     setReviewDraft(event.target.value);
-    setReviewSaved(false);
   };
 
   const handleReviewSave = () => {
     runUpdate(
       { review: reviewDraft.trim() ? reviewDraft.trim() : null },
-      { syncReview: true },
+      { syncReview: true, successMessage: "Review saved" },
     );
   };
 
@@ -167,23 +166,6 @@ export default function MovieDetailsPage() {
 
   return (
     <div>
-      {actionError && (
-        <div
-          role="alert"
-          className="mb-6 flex items-center justify-between gap-4 rounded-lg bg-primary/20 px-4 py-3 text-foreground"
-        >
-          <span>{actionError}</span>
-          <button
-            type="button"
-            onClick={() => setActionError(null)}
-            aria-label="Dismiss error"
-            className="rounded p-1 hover:bg-primary/20"
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
-        </div>
-      )}
-
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <Link
           to="/movies"
@@ -208,7 +190,16 @@ export default function MovieDetailsPage() {
         <button
           type="button"
           disabled={requestRunning}
-          onClick={() => runUpdate({ isFavorite: !movie.isFavorite })}
+          onClick={() =>
+            runUpdate(
+              { isFavorite: !movie.isFavorite },
+              {
+                successMessage: movie.isFavorite
+                  ? `${movie.title} removed from favorites`
+                  : `${movie.title} added to favorites`,
+              },
+            )
+          }
           aria-label={movie.isFavorite ? "Remove from favorites" : "Add to favorites"}
           className="ml-auto inline-flex items-center gap-2 rounded-lg bg-surface px-3 py-2 text-sm text-foreground hover:bg-background disabled:cursor-not-allowed disabled:opacity-60"
         >
@@ -263,7 +254,17 @@ export default function MovieDetailsPage() {
               id="movie-status"
               value={movie.status}
               disabled={requestRunning}
-              onChange={(event) => runUpdate({ status: event.target.value })}
+              onChange={(event) =>
+                runUpdate(
+                  { status: event.target.value },
+                  {
+                    successMessage: `Status changed to ${
+                      event.target.value[0] +
+                      event.target.value.slice(1).toLowerCase()
+                    }`,
+                  },
+                )
+              }
               className="w-full rounded-lg border border-gray-600 bg-background px-3 py-2 text-foreground outline-none focus:border-primary"
             >
               {statuses.map((status) => (
@@ -276,7 +277,12 @@ export default function MovieDetailsPage() {
               <button
                 type="button"
                 disabled={requestRunning}
-                onClick={() => runUpdate({ status: "WATCHED" })}
+                onClick={() =>
+                  runUpdate(
+                    { status: "WATCHED" },
+                    { successMessage: "Status changed to Watched" },
+                  )
+                }
                 className="mt-3 rounded-lg bg-primary px-4 py-2 font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Mark as watched
@@ -289,7 +295,15 @@ export default function MovieDetailsPage() {
             <RatingPicker
               value={movie.rating}
               disabled={requestRunning}
-              onChange={(rating) => runUpdate({ rating })}
+              onChange={(rating) =>
+                runUpdate(
+                  { rating },
+                  {
+                    successMessage:
+                      rating === null ? "Rating cleared" : `Rating set to ${rating}`,
+                  },
+                )
+              }
             />
           </div>
 
@@ -314,11 +328,6 @@ export default function MovieDetailsPage() {
               >
                 Save review
               </button>
-              {reviewSaved && (
-                <span role="status" className="text-sm text-green-400">
-                  Saved
-                </span>
-              )}
             </div>
           </div>
         </div>
